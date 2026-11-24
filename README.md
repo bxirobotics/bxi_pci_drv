@@ -4,11 +4,11 @@
 
 | 文件 | 架构 | SHA256 |
 | --- | --- | --- |
-| lib/libbxi_pci_drv.a | x86_64 | `553205d540c90206fab7e6cebf039b42c757ce1741600f2510faff4b17e59d65` |
+| lib/libbxi_pci_drv.a | x86_64 | `2af265d095d49a8976955fa9531e7dd4068c1b6dd256814dfa88a2682d82b875` |
 | lib/libbxi_pci_drv_arm.a | aarch64 | `daac39670682c324193e52417cea8ad3aa24d6df9e88a1a37a2fd278d65291c9` |
 | lib/bxi_pci_drv.h | 共用头 | `ba19a5dca54c84748777f70a813c92499e2c214da3da9a1835151c83caee5f2f` |
 
-2026-11-19 整理来源：x86 SDK 沿用 pkg_src f3aef6b 内置版本（hw a06d5be 固定的官方 2a8ee9669d2bf9f9b32a7705e7223383264a089e）；ARM SDK 沿用 pkg_src f3aef6b（来自 simon_dev 2cc8f2f），头逐字一致。不声称两架构来自相同上游提交；未修改 SDK 的轮询实现。
+2026-11-24 修正来源：x86 SDK 使用本仓库 `a4c0ea1c11564d57831ffe424ae11e68f91ee66f:lib/libbxi_pci_drv.a`，恢复 `set_gpio` 通过 `pcie_gpio_tx_get` 读取输出再修改的修复。此前统一依赖时误用 pkg_src f3aef6b 内置的旧 2a8ee966 版本，导致143启动时后续GPIO操作覆盖电机电源位。ARM SDK 保持 `cd2913f54875faffb5faeb36ad04bafe6763e43d:lib/libbxi_pci_drv.a`（经 pkg_src simon_dev 2cc8f2f / f3aef6b 引入）；公共头逐字一致，不变更轮询实现。
 
 在上一级 hardware_packge 执行 `make`、`make x86` 或 `make arm`，统一生成最终 ROS 安装包。独立在本目录 `make` 仅用本机编译器构建测试程序，缓存默认 ~/.cache/bxi-build/pci-native，交叉工具链通过 FLAGS_USER 传给 CMake。
 
