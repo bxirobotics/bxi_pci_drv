@@ -14,4 +14,10 @@
 
 **drv_test、motor_test 会操作 PCI、电源和电机，不能直接执行作为普通编译验收。** 统一构建只检查其目标架构，不运行它们。
 
-升级 SDK 时需同步核对公共头及目标架构，更新本表和 pkg_src/hardware_elf3 的固定 SHA256 校验后重建，避免误混两个架构。
+升级 SDK 时需同步核对公共头及目标架构并更新本表；本地父仓库构建仍使用 pkg_src/hardware_elf3 的默认固定 SHA256，升级时同步更新默认值。CI 从固定 PCI 提交提取并校验对应头文件与库的 SHA256，不必每次手工修改源码仓库的校验值。
+
+## GitHub Actions 联动
+
+推送 `main` 后，`Build PCI tools and update ROS sources` 分别在 Ubuntu 22.04 x86/ARM64 编译并检查 `drv_test`、`motor_test` 架构，不运行硬件。两套通过后，向 [bxi_ros2_pkg_src](https://github.com/bxirobotics/bxi_ros2_pkg_src) 发送 `pci-driver-updated` 通知；源码仓库自动提交 `pci-version.txt` 更新，触发 ROS 双架构构建，再原子更新 [bxi_ros2_pkg](https://github.com/bxirobotics/bxi_ros2_pkg) 的 `main` 和 `arm64`。
+
+本仓库和源码仓库均需配置 Actions Secret `BXI_RELEASE_TOKEN`，授权读取本仓库、写入源码及产物仓库。需先把源码仓库的接收 workflow 发布到默认分支 `master`。完整权限与首次启用顺序见源码仓库 README 的「一次性 Actions 配置」。仅在本地 commit 不会触发 CI，需 push `main`。

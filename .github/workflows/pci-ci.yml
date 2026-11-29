@@ -1,0 +1,58 @@
+name: Build PCI tools and update ROS sources
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bxi-pci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and install PCI tools without running hardware
+        run: |
+          cmake -S . -B "$RUNNER_TEMP/pci-build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/pci-build" --parallel 2
+          cmake --install "$RUNNER_TEMP/pci-build" --prefix "$RUNNER_TEMP/pci-install"
+          case "$(uname -m)" in
+            x86_64) expected='Advanced Micro Devices X86-64' ;;
+            aarch64) expected=AArch64 ;;
+            *) exit 1 ;;
+          esac
+          for tool in drv_test motor_test; do
+            machine=$(LC_ALL=C readelf -h "$RUNNER_TEMP/pci-install/lib/bxi_pci_drv/$tool" |
+              awk -F ':[[:space:]]*' '/Machine:/ {print $2}')
+            [[ "$machine" == "$expected" ]] || exit 1
+          done
+
+  update-source:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Request PCI dependency update in the ROS source repository
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.BXI_RELEASE_TOKEN }}
+          retries: 3
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: 'bxirobotics', repo: 'bxi_ros2_pkg_src',
+              event_type: 'pci-driver-updated',
+              client_payload: { commit: context.sha }
+            });
