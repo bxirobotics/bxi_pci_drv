@@ -27,10 +27,32 @@ typedef int (*canfd_event_call)(void *arg, int event); //TODO:event call(e.g.:tx
  * @param cpu [0...ncores], CPU affinity settings for the CANFD receiver function, -1 disable
  * @return -1 failed
  */
+/* Status Register (SR) error state: Xilinx AXI CANFD ESTAT[8:7] + ERRWRN[6] */
+#define BXI_PCI_ESTAT_MASK      0x03U
+#define BXI_PCI_ESTAT_CONFIG    0x00U
+#define BXI_PCI_ESTAT_ACTIVE    0x01U
+#define BXI_PCI_ESTAT_BUS_OFF   0x02U
+#define BXI_PCI_ESTAT_PASSIVE   0x03U
+#define BXI_PCI_ERRWRN_FLAG     0x04U
+
+/* Error Status Register (ESR) bit masks: Xilinx AXI CANFD */
+#define BXI_PCI_ESR_CRCER       0x00000001U
+#define BXI_PCI_ESR_FMER        0x00000002U
+#define BXI_PCI_ESR_STER        0x00000004U
+#define BXI_PCI_ESR_BERR        0x00000008U
+#define BXI_PCI_ESR_ACKER       0x00000010U
+#define BXI_PCI_ESR_F_CRCER     0x00000100U
+#define BXI_PCI_ESR_F_FMER      0x00000200U
+#define BXI_PCI_ESR_F_STER      0x00000400U
+#define BXI_PCI_ESR_F_BERR      0x00000800U
+
 typedef struct
 {
     unsigned char tx_error_cnt;
     unsigned char rx_error_cnt;
+    unsigned char error_state;
+    unsigned int esr_mask;
+    unsigned int esr_event_cnt;
     unsigned int tx_send_err_cnt;
     unsigned int tx_hw_full_cnt;
     unsigned int tx_queue_full_cnt;
