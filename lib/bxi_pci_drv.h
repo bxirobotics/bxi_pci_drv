@@ -51,6 +51,7 @@ typedef struct
     unsigned char tx_error_cnt;
     unsigned char rx_error_cnt;
     unsigned char error_state;
+    unsigned char bus_off_seen; /* 自上次读取以来发生过 Bus-Off，读取后清零 */
     unsigned int esr_mask;
     unsigned int esr_event_cnt;
     unsigned int tx_send_err_cnt;

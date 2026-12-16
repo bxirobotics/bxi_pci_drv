@@ -4,9 +4,9 @@
 
 | 文件 | 架构 | SHA256 |
 | --- | --- | --- |
-| lib/libbxi_pci_drv.a | x86_64 | `2af265d095d49a8976955fa9531e7dd4068c1b6dd256814dfa88a2682d82b875` |
-| lib/libbxi_pci_drv_arm.a | aarch64 | `daac39670682c324193e52417cea8ad3aa24d6df9e88a1a37a2fd278d65291c9` |
-| lib/bxi_pci_drv.h | 共用头 | `ba19a5dca54c84748777f70a813c92499e2c214da3da9a1835151c83caee5f2f` |
+| lib/libbxi_pci_drv.a | x86_64 | `e5fc2ce1f912ca5dc941f3e0da7ce7cb72111763517be46001ebc3f678b6a5bb` |
+| lib/libbxi_pci_drv_arm.a | aarch64 | `f04422dc09a1a257b5b41177502c7adc67aa5fc388422ac25672a3565dc4f7ca` |
+| lib/bxi_pci_drv.h | 共用头 | `a5b01bb501fcb9371170ddaa57d2dff97440329429da0e63ee4d1d23129c3362` |
 
 2026-11-24 修正来源：x86 SDK 使用本仓库 `a4c0ea1c11564d57831ffe424ae11e68f91ee66f:lib/libbxi_pci_drv.a`，恢复 `set_gpio` 通过 `pcie_gpio_tx_get` 读取输出再修改的修复。此前统一依赖时误用 pkg_src f3aef6b 内置的旧 2a8ee966 版本，导致143启动时后续GPIO操作覆盖电机电源位。ARM SDK 保持 `cd2913f54875faffb5faeb36ad04bafe6763e43d:lib/libbxi_pci_drv.a`（经 pkg_src simon_dev 2cc8f2f / f3aef6b 引入）；公共头逐字一致，不变更轮询实现。
 
@@ -14,7 +14,7 @@
 
 **drv_test、motor_test 会操作 PCI、电源和电机，不能直接执行作为普通编译验收。** 统一构建只检查其目标架构，不运行它们。
 
-升级 SDK 时需同步核对公共头及目标架构并更新本表；本地父仓库构建仍使用 pkg_src/hardware_elf3 的默认固定 SHA256，升级时同步更新默认值。CI 从固定 PCI 提交提取并校验对应头文件与库的 SHA256，不必每次手工修改源码仓库的校验值。
+升级 SDK 时需同步核对公共头及目标架构并更新本表；本地父仓库构建仍使用 pkg_src/hardware_elf3 的默认固定 SHA256，升级时同步更新默认值。CI 使用源码仓库固定的 SHA256 校验 pci-version.txt 指定提交中的 SDK。
 
 ## GitHub Actions 联动
 
