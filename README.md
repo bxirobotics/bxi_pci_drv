@@ -4,8 +4,8 @@
 
 | 文件 | 架构 | SHA256 |
 | --- | --- | --- |
-| lib/libbxi_pci_drv.a | x86_64 | `e5fc2ce1f912ca5dc941f3e0da7ce7cb72111763517be46001ebc3f678b6a5bb` |
-| lib/libbxi_pci_drv_arm.a | aarch64 | `f04422dc09a1a257b5b41177502c7adc67aa5fc388422ac25672a3565dc4f7ca` |
+| lib/libbxi_pci_drv.a | x86_64 | `8362dda8155b70b84e40adca78ce6fe4167af7b23cb695342b48f13ba28df506` |
+| lib/libbxi_pci_drv_arm.a | aarch64 | `a1c9461ff1412a8fe7c5d03e9ffedd09f6e01be59e84d79d8fe3378a5a27a1d6` |
 | lib/bxi_pci_drv.h | 共用头 | `a5b01bb501fcb9371170ddaa57d2dff97440329429da0e63ee4d1d23129c3362` |
 
 2026-11-24 修正来源：x86 SDK 使用本仓库 `a4c0ea1c11564d57831ffe424ae11e68f91ee66f:lib/libbxi_pci_drv.a`，恢复 `set_gpio` 通过 `pcie_gpio_tx_get` 读取输出再修改的修复。此前统一依赖时误用 pkg_src f3aef6b 内置的旧 2a8ee966 版本，导致143启动时后续GPIO操作覆盖电机电源位。ARM SDK 保持 `cd2913f54875faffb5faeb36ad04bafe6763e43d:lib/libbxi_pci_drv.a`（经 pkg_src simon_dev 2cc8f2f / f3aef6b 引入）；公共头逐字一致，不变更轮询实现。
